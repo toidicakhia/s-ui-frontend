@@ -22,10 +22,12 @@ import vuetify from '@/plugins/vuetify'
 const Theme = useTheme()
 
 const theme = computed(() =>{
-  let currenTheme = Theme.global.name.value == "light" ? pastelTheme : darkTheme
+  // The default theme is the 'system' pseudo-theme, whose name stays
+  // "system" even on a light OS: branch on the resolved darkness instead.
+  let currenTheme = Theme.current.value.dark ? darkTheme : pastelTheme
   currenTheme = {
     ...currenTheme,
-    '--nv-width': 'auto',
+    '--nv-width': 'min(420px, calc(100dvw - 32px))',
   }
   return currenTheme
 })

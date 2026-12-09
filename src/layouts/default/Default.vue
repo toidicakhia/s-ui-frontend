@@ -4,6 +4,7 @@
       :is-mobile="isMobile"
       :display-drawer="displayDrawer"
       @toggle-drawer="toggleDrawer"
+      @update:display-drawer="displayDrawer = $event"
     />
     <default-bar
       :is-mobile="isMobile"

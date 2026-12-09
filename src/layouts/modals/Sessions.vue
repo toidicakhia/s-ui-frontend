@@ -25,22 +25,29 @@
               style="flex: none"
               :label="$t('stats.autoRefresh')"
             />
-            <v-icon
-              :aria-label="$t('actions.update')"
+            <v-btn
               icon="mdi-refresh"
-              :class="{ 'mdi-spin': loading }"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.update')"
               @click="loadData"
             >
-              <v-tooltip
-                activator="parent"
-                location="top"
+              <v-icon
+                :class="{ 'mdi-spin': loading }"
               >
-                {{ $t('actions.update') }}
-              </v-tooltip>
-            </v-icon>
-            <v-icon
-              :aria-label="$t('actions.close')"
+                <v-tooltip
+                  activator="parent"
+                  location="top"
+                >
+                  {{ $t('actions.update') }}
+                </v-tooltip>
+              </v-icon>
+            </v-btn>
+            <v-btn
               icon="mdi-close"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="$emit('close')"
             />
           </v-col>

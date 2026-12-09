@@ -39,6 +39,11 @@
       </v-btn>
     </v-col>
   </v-row>
+  <v-row v-if="!users?.length">
+    <v-col class="text-center text-medium-emphasis py-8">
+      {{ $t('noData') }}
+    </v-col>
+  </v-row>
   <v-row>
     <v-col
       v-for="item in <any[]>users"
@@ -51,7 +56,6 @@
       <v-card
         rounded="lg"
         elevation="5"
-        min-width="200"
         :title="item.username"
       >
         <v-card-subtitle class="card-subtitle--compact">

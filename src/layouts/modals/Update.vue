@@ -4,20 +4,18 @@
     transition="dialog-bottom-transition"
     width="90%"
     max-width="550"
-    :persistent="state == 'restarting'"
   >
     <v-card class="rounded-lg">
       <v-card-title>
         <v-row>
           <v-col>{{ $t('update.title') }}</v-col>
           <v-spacer />
-          <v-col
-            v-if="state != 'restarting'"
-            cols="auto"
-          >
-            <v-icon
-              :aria-label="$t('actions.close')"
+          <v-col cols="auto">
+            <v-btn
               icon="mdi-close"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="visible = false"
             />
           </v-col>

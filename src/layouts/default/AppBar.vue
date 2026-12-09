@@ -1,9 +1,12 @@
 <template>
   <v-app-bar :elevation="5">
-    <v-icon
+    <v-btn
       v-if="isMobile"
       :aria-label="$t('a11y.menu')"
       icon="mdi-menu"
+      density="comfortable"
+      variant="text"
+      class="ms-1"
       @click="$emit('toggleDrawer')"
     />
     <span
@@ -25,7 +28,7 @@
       prepend-icon="mdi-wrench"
       class="mr-2"
     >
-      {{ $t('setting.maintenance') }}
+      <span v-if="!isMobile">{{ $t('setting.maintenance') }}</span>
     </v-chip>
     <v-chip
       v-if="update"
@@ -37,9 +40,10 @@
       class="mr-2"
       @click="Data().updateVisible = true"
     >
-      {{ $t('update.available', { version: update.latest }) }}
+      <span v-if="!isMobile">{{ $t('update.available', { version: update.latest }) }}</span>
     </v-chip>
     <v-btn
+      v-if="!isMobile"
       v-tooltip="$t('donate')"
       :aria-label="$t('donate')"
       icon

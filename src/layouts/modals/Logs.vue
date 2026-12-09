@@ -13,9 +13,11 @@
           <v-col>{{ $t('basic.log.title') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
-            <v-icon
-              :aria-label="$t('actions.close')"
+            <v-btn
               icon="mdi-close"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="model.visible = false"
             />
           </v-col>

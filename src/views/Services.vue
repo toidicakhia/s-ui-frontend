@@ -23,6 +23,11 @@
       </v-btn>
     </v-col>
   </v-row>
+  <v-row v-if="!services?.length">
+    <v-col class="text-center text-medium-emphasis py-8">
+      {{ $t('noData') }}
+    </v-col>
+  </v-row>
   <v-row>
     <v-col
       v-for="(item, index) in <any[]>services"
@@ -35,7 +40,6 @@
       <v-card
         rounded="lg"
         elevation="5"
-        min-width="200"
         :title="item.tag"
       >
         <v-card-subtitle class="card-subtitle--compact">

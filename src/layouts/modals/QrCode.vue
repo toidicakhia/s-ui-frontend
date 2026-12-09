@@ -13,9 +13,11 @@
           <v-col>{{ $t('qr.title') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
-            <v-icon
-              :aria-label="$t('actions.close')"
+            <v-btn
               icon="mdi-close-box"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="$emit('close')"
             />
           </v-col>
@@ -209,9 +211,14 @@ export default {
       return this.client.links?? []
     },
     size() {
+      // The dialog body is only viewport minus its own margins and 36px of
+      // padding, so the QR must shrink below the old 250px floor on narrow
+      // phones instead of overflowing the (vertical-only) scroll area.
       if (this.windowWidth > 380) return 300
-      if (this.windowWidth > 330) return 280
-      return 250
+      if (this.windowWidth > 340) return 280
+      if (this.windowWidth > 300) return 250
+      if (this.windowWidth > 260) return 210
+      return 180
     }
   },
   watch: {

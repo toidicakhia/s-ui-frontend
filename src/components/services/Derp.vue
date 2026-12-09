@@ -287,7 +287,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Dial from '@/components/Dial.vue'
 import OutTLS from '../tls/OutTLS.vue'
 import Listen from '../Listen.vue'
@@ -346,6 +346,12 @@ const stun = computed(() => data.value.stun as unknown as Srv)
 
 const menu = ref(false)
 const usePskText = ref(data.value.mesh_psk == undefined ? 1 : 0)
+
+// Re-seed when this instance is handed a different service object, so a
+// mesh_psk service does not reopen showing the file field (and vice versa).
+watch(() => model.value, () => {
+  usePskText.value = data.value.mesh_psk == undefined ? 1 : 0
+})
 
 const optionVerifyCE = computed({
   get: (): boolean => data.value.verify_client_endpoint != undefined,

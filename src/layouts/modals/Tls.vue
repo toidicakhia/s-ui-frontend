@@ -668,7 +668,6 @@
               <template #activator="{ props }">
                 <v-btn
                   v-bind="props"
-                  hide-details
                   variant="tonal"
                 >
                   {{ $t('tls.options') }}

@@ -88,9 +88,10 @@
               md="4"
             >
               <v-text-field
-                v-model.number="webPort"
+                v-model="webPort"
                 min="1"
-                type="number"
+                type="text"
+                inputmode="numeric"
                 :label="$t('setting.port')"
                 hide-details
               />
@@ -156,8 +157,9 @@
               md="4"
             >
               <v-text-field
-                v-model.number="sessionMaxAge"
-                type="number"
+                v-model="sessionMaxAge"
+                type="text"
+                inputmode="numeric"
                 min="0"
                 :label="$t('setting.sessionAge')"
                 :suffix="$t('date.m')"
@@ -170,8 +172,9 @@
               md="4"
             >
               <v-text-field
-                v-model.number="trafficAge"
-                type="number"
+                v-model="trafficAge"
+                type="text"
+                inputmode="numeric"
                 min="0"
                 :label="$t('setting.trafficAge')"
                 :suffix="$t('date.d')"
@@ -184,9 +187,10 @@
               md="4"
             >
               <v-text-field
-                v-model.number="statsBucketSeconds"
+                v-model="statsBucketSeconds"
                 v-tooltip:top="$t('setting.statsBucketSecondsHint')"
-                type="number"
+                type="text"
+                inputmode="numeric"
                 min="1"
                 :label="$t('setting.statsBucketSeconds')"
                 :suffix="$t('date.s')"
@@ -279,8 +283,9 @@
               md="4"
             >
               <v-text-field
-                v-model.number="subUpdates"
-                type="number"
+                v-model="subUpdates"
+                type="text"
+                inputmode="numeric"
                 min="0"
                 :label="$t('setting.update')"
                 hide-details
@@ -392,6 +397,7 @@ const setData = (data: PanelSettings) => {
 }
 
 const save = async () => {
+  normalizeNumericSettings()
   loading.value = true
   const msg = await HttpUtils.post<{ settings: PanelSettings }>('api/save', { object: 'settings', action: 'set', data: JSON.stringify(settings.value) })
   if (msg.success) {
@@ -438,7 +444,7 @@ const restartApp = async () => {
     // set -- otherwise the locally built host:port may be unreachable.
     if (url === "") {
       const isTLS = settings.value.webCertFile !== "" || settings.value.webKeyFile !== ""
-      url = buildURL(settings.value.webDomain,settings.value.webPort.toString(),isTLS, settings.value.webPath)
+      url = buildURL(settings.value.webDomain,settings.value.webPort || '2095',isTLS, settings.value.webPath)
     }
     await sleep(3000)
     window.location.replace(url)
@@ -476,29 +482,51 @@ const subRemarkPrefix = computed({
   set: (v:boolean) => { settings.value.subRemarkPrefix = v ? "true" : "false" }
 })
 
+// Numeric settings are stored as strings. The field models are string
+// passthroughs so clearing a field stays empty while typing (the old
+// number coercion snapped it back to the default on every keystroke);
+// normalizeNumericSettings() restores the defaults at save time, which is
+// the last moment the backend can be protected from an empty value (its
+// getInt("") errors). `?? ''` also keeps a response that omits a key from
+// throwing on .length.
+const numericDefaults: Record<string, string> = {
+  webPort: "2095",
+  sessionMaxAge: "0",
+  trafficAge: "0",
+  statsBucketSeconds: "60",
+  subUpdates: "12",
+}
+
+function normalizeNumericSettings() {
+  for (const [key, fallback] of Object.entries(numericDefaults)) {
+    const v = (settings.value as Record<string, string>)[key] ?? ''
+    if (!/^\d+$/.test(v.trim())) (settings.value as Record<string, string>)[key] = fallback
+  }
+}
+
 const webPort = computed({
-  get: () => { return settings.value.webPort.length>0 ? parseInt(settings.value.webPort) : 2095 },
-  set: (v:number) => { settings.value.webPort = v>0 ? v.toString() : "2095" }
+  get: () => settings.value.webPort ?? '',
+  set: (v: string) => { settings.value.webPort = v ?? '' }
 })
 
 const sessionMaxAge = computed({
-  get: () => { return settings.value.sessionMaxAge.length>0 ? parseInt(settings.value.sessionMaxAge) : 0 },
-  set: (v:number) => { settings.value.sessionMaxAge = v>0 ? v.toString() : "0" }
+  get: () => settings.value.sessionMaxAge ?? '',
+  set: (v: string) => { settings.value.sessionMaxAge = v ?? '' }
 })
 
 const trafficAge = computed({
-  get: () => { return settings.value.trafficAge.length>0 ? parseInt(settings.value.trafficAge) : 0 },
-  set: (v:number) => { settings.value.trafficAge = v>0 ? v.toString() : "0" }
+  get: () => settings.value.trafficAge ?? '',
+  set: (v: string) => { settings.value.trafficAge = v ?? '' }
 })
 
 const statsBucketSeconds = computed({
-  get: () => { return settings.value.statsBucketSeconds.length>0 ? parseInt(settings.value.statsBucketSeconds) : 60 },
-  set: (v:number) => { settings.value.statsBucketSeconds = v>0 ? v.toString() : "60" }
+  get: () => settings.value.statsBucketSeconds ?? '',
+  set: (v: string) => { settings.value.statsBucketSeconds = v ?? '' }
 })
 
 const subUpdates = computed({
-  get: () => { return settings.value.subUpdates.length>0 ? parseInt(settings.value.subUpdates) : 12 },
-  set: (v:number) => { settings.value.subUpdates = v>0 ? v.toString() : "12" }
+  get: () => settings.value.subUpdates ?? '',
+  set: (v: string) => { settings.value.subUpdates = v ?? '' }
 })
 
 const stateChange = computed(() => {

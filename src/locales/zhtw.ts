@@ -281,6 +281,7 @@ export default {
     links: "連結",
     external: "外部連結",
     sub: "外部訂閱",
+    local: "本機",
     delayStart: "延遲啟用",
     autoReset: "自動重設",
     resetDays: "重設週期（天）",
@@ -461,6 +462,7 @@ export default {
     },
     wg: {
       privKey: "私密金鑰",
+      privKeyNotStored: "此對端不儲存私鑰",
       pubKey: "對端公開金鑰",
       psk: "預共用金鑰",
       localIp: "本機 IP",

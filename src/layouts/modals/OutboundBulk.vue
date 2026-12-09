@@ -44,7 +44,7 @@
           v-if="outbounds.length>0"
           :items="outbounds"
           :loading="loading"
-          :items-per-page="0"
+          :items-per-page="-1"
           hide-default-footer
           density="compact"
           :headers="[

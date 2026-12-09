@@ -511,7 +511,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import ExpTextarea from '@/components/ExpTextarea.vue'
 import type { rule as RouteRule } from '@/types/rules'
 
@@ -752,7 +752,11 @@ const interface_addr = computed({
   }
 })
 
-onMounted(() => {
+// Seed the option selects from the rule's keys, on mount and whenever this
+// instance is handed a different rule object (the modal reuses instances by
+// index when a middle rule is deleted, so mount-only seeding left the shifted
+// rule showing its predecessor's select).
+function syncOptionsFromRule() {
   const ruleKeys = Object.keys(rule.value)
   if (optionDomain.value) {
     const enabledOption = domainKeys.filter(k => ruleKeys.includes(k))
@@ -774,7 +778,10 @@ onMounted(() => {
     const enabledOption = interfaceKeys.filter(k => ruleKeys.includes(k))
     interfaceOption.value = enabledOption.length>0 ? enabledOption[0] : 'interface_address'
   }
-})
+}
+
+onMounted(syncOptionsFromRule)
+watch(() => model.value, syncOptionsFromRule)
 
 function updateDomainOption(option: string) {
   domainKeys.forEach(k => delete rule.value[k])

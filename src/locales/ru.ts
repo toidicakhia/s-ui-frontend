@@ -281,6 +281,7 @@ export default {
     links: "Ссылки",
     external: "Внешняя ссылка",
     sub: "Внешняя подписка",
+    local: "Локальный",
     delayStart: "Отложенный старт",
     autoReset: "Авто сброс",
     resetDays: "Дней до сброса",
@@ -461,6 +462,7 @@ export default {
     },
     wg: {
       privKey: "Приватный ключ",
+      privKeyNotStored: "Не хранится для этого пира",
       pubKey: "Публичный ключ пира",
       psk: "Предварительно разделенный ключ",
       localIp: "Локальные IP",

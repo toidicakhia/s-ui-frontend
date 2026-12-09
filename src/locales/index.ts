@@ -24,6 +24,11 @@ export const i18n = createI18n({
 // only say "en". A locale change reloads the page, so setting it once is enough.
 document.documentElement.lang = ({ zhHans: 'zh-Hans', zhHant: 'zh-Hant' } as Record<string, string>)[i18n.global.locale.value] ?? i18n.global.locale.value
 
+// Vuetify's rtl flag only flips the app container; everything outside it
+// (the Notivue portal, root scrollers, native UI) stayed LTR in Persian.
+// Mirror the resolved locale onto <html dir> so the whole page follows.
+document.documentElement.dir = i18n.global.locale.value === 'fa' ? 'rtl' : 'ltr'
+
 export const locale = (() => {
   const l = i18n.global.locale.value
   switch (l) {

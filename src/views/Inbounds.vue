@@ -34,6 +34,11 @@
       </v-btn>
     </v-col>
   </v-row>
+  <v-row v-if="!inbounds?.length">
+    <v-col class="text-center text-medium-emphasis py-8">
+      {{ $t('noData') }}
+    </v-col>
+  </v-row>
   <v-row>
     <v-col
       v-for="(item, index) in <any[]>inbounds"
@@ -46,7 +51,6 @@
       <v-card
         rounded="lg"
         elevation="5"
-        min-width="200"
         :title="item.tag"
         :class="{ 'inbound-disabled': item.enable === false }"
       >

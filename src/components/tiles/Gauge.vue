@@ -34,7 +34,7 @@ const props = defineProps<{
 }>()
 
 const gaugeData = (d?: Usage): GaugeReading => {
-  if (!d) return { percent: 0, text: '-' }
+  if (!d || !(d.total > 0)) return { percent: 0, text: '-' }
   const curr = HumanReadable.sizeFormat(d.current, 0).split(' ')
   const total = HumanReadable.sizeFormat(d.total, 0).split(' ')
   if (curr[1] == total[1]) curr[1] = ''
@@ -51,7 +51,9 @@ const gaugeData = (d?: Usage): GaugeReading => {
 
 const data = computed((): GaugeReading => {
   const d = props.tilesData
-  if (!d.mem && !d.cpu) return { percent: 0, text: '-' }
+  // Only the sections the user picked are polled, so a disk/swap-only
+  // layout has neither mem nor cpu: guarding on those two would pin every
+  // gauge to '-' before the switch below could read what was asked for.
   switch (props.type) {
     case 'g-cpu':
       return { percent: d.cpu ?? 0, text: Math.ceil(d.cpu ?? 0) + "%" }
@@ -147,10 +149,13 @@ const gaugeColor = computed(() => {
   padding-bottom: 25%;
   box-sizing: border-box;
   font-weight: bold;
-  font-size: 32px;
+  /* Scale with the tile instead of a fixed 32px: at md tile widths the
+     "1024/16GiB" pair at 32px is wider than the cover and spills the arc. */
+  font-size: clamp(15px, 2vw, 32px);
+  white-space: nowrap;
 }
 
 sup {
-  font-size: 16px;
+  font-size: 0.5em;
 }
 </style>

@@ -85,7 +85,7 @@
              block and its server/client defaults only when it is created. -->
         <OpenVpnTls
           v-if="isOpenVpn && endpoint.mode == 'tls'"
-          :key="endpoint.type"
+          :key="endpoint.type + ':' + endpoint.mode"
           :data="endpoint"
         />
         <Dial

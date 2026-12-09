@@ -157,7 +157,6 @@
       <v-card
         rounded="lg"
         elevation="5"
-        min-width="200"
         :title="item.tag"
       >
         <v-card-subtitle class="card-subtitle--compact">
@@ -268,7 +267,6 @@
       <v-card
         rounded="lg"
         elevation="5"
-        min-width="200"
         :title="index+1"
       >
         <v-card-subtitle class="card-subtitle--compact">

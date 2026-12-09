@@ -281,6 +281,7 @@ export default {
     links: "Links",
     external: "External Link",
     sub: "External Subscription",
+    local: "Local",
     delayStart: "Delay Start",
     autoReset: "Auto Reset",
     resetDays: "Reset Days",
@@ -461,6 +462,7 @@ export default {
     },
     wg: {
       privKey: "Private Key",
+      privKeyNotStored: "Not stored for this peer",
       pubKey: "Peer Public Key",
       psk: "Pre-Shared Key",
       localIp: "Local IPs",

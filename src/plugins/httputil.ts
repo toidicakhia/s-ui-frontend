@@ -90,7 +90,12 @@ function _respToMsg<T>(resp: { data: unknown }): Msg<T> {
         return data as Msg<T>
     }
   } else {
-    return _objectlessMsg<T>(false, `unknown data: ${String(data)}`)
+    // String({}) is "[object Object]" — useless in the error toast. Show the
+    // payload itself, bounded so a huge page of HTML cannot flood it.
+    let shown: string
+    try { shown = JSON.stringify(data) ?? String(data) } catch { shown = String(data) }
+    if (shown.length > 200) shown = shown.slice(0, 200) + '…'
+    return _objectlessMsg<T>(false, `unknown data: ${shown}`)
   }
 }
 

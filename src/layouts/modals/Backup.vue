@@ -10,9 +10,11 @@
           <v-col>{{ $t('main.backup.title') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
-            <v-icon
-              :aria-label="$t('actions.close')"
+            <v-btn
               icon="mdi-close"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="model.visible = false"
             />
           </v-col>
@@ -45,7 +47,6 @@
           >
             <v-btn
               color="primary"
-              hide-details
               @click="backup()"
             >
               {{ $t('main.backup.backup') }}
@@ -58,7 +59,6 @@
           >
             <v-btn
               color="primary"
-              hide-details
               @click="restore()"
             >
               {{ $t('main.backup.restore') }}
@@ -73,7 +73,6 @@
           >
             <v-btn
               color="primary"
-              hide-details
               @click="config()"
             >
               {{ $t('main.backup.sbConfig') }}

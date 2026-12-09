@@ -1,10 +1,16 @@
 <template>
-  <LineChart
+  <!-- Chart.js responsive mode measures its parent; without an explicit
+       height the canvas keeps its intrinsic size and spills the tile. -->
+  <div
     v-if="loaded"
-    :key="theme.global.name"
-    :data="data"
-    :options="<any>options"
-  />
+    style="position: relative; height: 100%; min-height: 110px;"
+  >
+    <LineChart
+      :key="theme.global.name"
+      :data="data"
+      :options="<any>options"
+    />
+  </div>
 </template>
 
 <script lang="ts">
@@ -30,7 +36,7 @@ ChartJS.register(
   Title,
   Filler
 )
-ChartJS.defaults.font.family = 'Vazirmatn'
+ChartJS.defaults.font.family = "'Vazirmatn', sans-serif"
 
 // One resource reading. Memory reports a pair, cpu is a percent, and the
 // network and disk counters are totals a delta is taken from.
@@ -236,25 +242,28 @@ export default {
           this.updateData1(v.mem.current*100/v.mem.total)
           break
         case 'h-net':
-          if (this.oldValues.net.sent) {
-            const downSpeed = (v.net.recv-this.oldValues.net.recv)/2  // Each 2 sec
-            const upSpeed = (v.net.sent-this.oldValues.net.sent)/2  // Each 2 sec
+          // Guard on presence, not truthiness: a legitimate 0 counter (idle
+          // boot) is a reading, and clamped deltas keep a counter reset
+          // (reboot/interface restart) from plotting negative speeds.
+          if (this.oldValues.net.sent != null) {
+            const downSpeed = Math.max(0, v.net.recv-this.oldValues.net.recv)/2  // Each 2 sec
+            const upSpeed = Math.max(0, v.net.sent-this.oldValues.net.sent)/2  // Each 2 sec
             this.updateData2(upSpeed,downSpeed)
           }
           this.oldValues.net = v.net
           break
         case 'hp-net':
-          if (this.oldValues.net.psent) {
-            const downSpeed = (v.net.precv-this.oldValues.net.precv)/2  // Each 2 sec
-            const upSpeed = (v.net.psent-this.oldValues.net.psent)/2  // Each 2 sec
+          if (this.oldValues.net.psent != null) {
+            const downSpeed = Math.max(0, v.net.precv-this.oldValues.net.precv)/2  // Each 2 sec
+            const upSpeed = Math.max(0, v.net.psent-this.oldValues.net.psent)/2  // Each 2 sec
             this.updateData2(upSpeed,downSpeed)
           }
           this.oldValues.net = v.net
           break
         case 'h-dio':
-          if (this.oldValues.dio.read) {
-            const downSpeed = (v.dio.read-this.oldValues.dio.read)/2  // Each 2 sec
-            const upSpeed = (v.dio.write-this.oldValues.dio.write)/2  // Each 2 sec
+          if (this.oldValues.dio.read != null) {
+            const downSpeed = Math.max(0, v.dio.read-this.oldValues.dio.read)/2  // Each 2 sec
+            const upSpeed = Math.max(0, v.dio.write-this.oldValues.dio.write)/2  // Each 2 sec
             this.updateData2(upSpeed,downSpeed)
           }
           this.oldValues.dio = v.dio

@@ -80,7 +80,11 @@ export default {
   },
   methods: {
     syncScroll() {
-      const textarea = document.querySelector('textarea')
+      // Own textarea only: pages can mount two editors at once (the JSON and
+      // Clash tabs in Settings), and the first <textarea> in the document is
+      // the hidden one's, which would desync this editor's gutter.
+      const ref = this.$refs.textareaRef as { $el?: HTMLElement } | undefined
+      const textarea = ref?.$el?.querySelector('textarea') as HTMLTextAreaElement | null | undefined
       const lineNumbers = textarea?.parentElement?.parentElement?.querySelector('.line-numbers')
       if (lineNumbers && textarea) {
         lineNumbers.scrollTop = textarea.scrollTop

@@ -77,11 +77,18 @@ const routes = [
       },
     ],
   },
+  // A typo'd or stale URL must not render a chrome-less blank page: send it
+  // home, where the auth guard bounces logged-out users to /login.
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/',
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory((window as Window & { BASE_URL?: string }).BASE_URL),
   routes,
+  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
 })
 
 let intervalId: ReturnType<typeof setInterval> | undefined

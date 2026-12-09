@@ -45,6 +45,9 @@ const notivue = createNotivue({
 // Vuetify gives a clickable v-icon role="button" and a tab stop but no key
 // handling, so it could be focused from the keyboard and never pressed.
 document.addEventListener('keydown', (e) => {
+  // Holding the key down must not fire repeatedly: after the focused row's
+  // icon is removed, focus can land on the next row's icon and delete it too.
+  if (e.repeat) return
   const el = e.target as HTMLElement
   if ((e.key === 'Enter' || e.key === ' ') && el.classList?.contains('v-icon--clickable')) {
     e.preventDefault()

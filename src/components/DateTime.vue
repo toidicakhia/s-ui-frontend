@@ -54,6 +54,11 @@ import 'moment/locale/vi'
 import 'moment/locale/zh-cn'
 import 'moment/locale/zh-tw'
 
+// Each instance needs its own anchor id: the picker resolves it by DOM id, so
+// two pickers sharing the default would open from the first field in the page
+// (the Client and bulk-Client dialogs are mounted together on /clients).
+let pickerSeq = 0
+
 // The picker hands its own view-model to the cancel slot; closing the picker is
 // all this component needs from it.
 interface PickerVm {
@@ -73,6 +78,7 @@ export default {
     return {
       menu: false,
       input: new Date(),
+      uid: `expiry-${++pickerSeq}`,
     }
   },
   computed: {
@@ -80,7 +86,7 @@ export default {
       return locale
     },
     elId() {
-      return this.inputId || 'expiry'
+      return this.inputId || this.uid
     },
     dateFormatted() {
       if (this.expDate == 0) return i18n.global.t('unlimited')

@@ -3,17 +3,21 @@
     transition="dialog-bottom-transition"
     width="90%"
     max-width="800"
-    :loading="loading"
   >
-    <v-card class="rounded-lg">
+    <v-card
+      class="rounded-lg"
+      :loading="loading"
+    >
       <v-card-title>
         <v-row>
           <v-col>{{ $t('admin.changes') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
-            <v-icon
-              :aria-label="$t('actions.close')"
+            <v-btn
               icon="mdi-close-box"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="$emit('close')"
             />
           </v-col>
@@ -83,6 +87,8 @@
           density="compact"
           show-expand
           items-per-page="10"
+          :mobile="smAndDown"
+          mobile-breakpoint="sm"
         >
           <template #item.dateTime="{ value }">
             <v-chip
@@ -126,6 +132,7 @@
 import { i18n } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
 import type { PropType } from 'vue'
+import { useDisplay } from 'vuetify'
 
 // One row of api/changes, mirroring the backend's Changes model. The expanded
 // row also shows a position inside the changed list, which only some records
@@ -147,6 +154,10 @@ export default {
     visible: { type: Boolean, required: true },
   },
   emits: ['close'],
+  setup() {
+    const { smAndDown } = useDisplay()
+    return { smAndDown }
+  },
   data() {
     return {
       loading: false,

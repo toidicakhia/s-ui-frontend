@@ -281,6 +281,7 @@ export default {
     links: "链接",
     external: "外部链接",
     sub: "外部订阅",
+    local: "本地",
     delayStart: "延迟启动",
     autoReset: "自动重置",
     resetDays: "重置天数",
@@ -464,6 +465,7 @@ export default {
     },
     wg: {
       privKey: "私钥",
+      privKeyNotStored: "此对端不存储私钥",
       pubKey: "对等方公钥",
       psk: "预共享密钥",
       localIp: "本地 IP 地址",

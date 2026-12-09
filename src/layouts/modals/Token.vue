@@ -12,9 +12,11 @@
           <v-col>{{ $t('admin.api.title') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
-            <v-icon
-              :aria-label="$t('actions.close')"
+            <v-btn
               icon="mdi-close-box"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="$emit('close')"
             />
           </v-col>
@@ -55,7 +57,9 @@
             <tr>
               <th>#</th>
               <th>{{ $t('admin.api.token') }}</th>
-              <th>{{ $t('client.desc') }}</th>
+              <th class="d-none d-sm-table-cell">
+                {{ $t('client.desc') }}
+              </th>
               <th>{{ $t('date.expiry') }}</th>
               <th>{{ $t('actions.del') }}</th>
             </tr>
@@ -67,7 +71,9 @@
             >
               <td>{{ token.id }}</td>
               <td>{{ token.token }}</td>
-              <td>{{ token.desc }}</td>
+              <td class="d-none d-sm-table-cell">
+                {{ token.desc }}
+              </td>
               <td>{{ dateFormatted(token.expiry) }}</td>
               <td>
                 <v-menu

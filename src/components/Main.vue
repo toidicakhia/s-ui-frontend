@@ -37,7 +37,6 @@
             <template #activator="{ props }">
               <v-btn
                 v-bind="props"
-                hide-details
                 variant="tonal"
                 elevation="3"
               >
@@ -52,9 +51,11 @@
                   </v-col>
                   <v-spacer />
                   <v-col cols="auto">
-                    <v-icon
-                      :aria-label="$t('actions.close')"
+                    <v-btn
                       icon="mdi-close"
+                      density="comfortable"
+                      variant="text"
+                      :aria-label="$t('actions.close')"
                       @click="menu = false"
                     />
                   </v-col>
@@ -139,7 +140,7 @@
           <v-card
             class="rounded-xl"
             variant="outlined"
-            height="210px"
+            style="height: 100%; min-height: 210px;"
             elevation="5"
           >
             <v-card-title>

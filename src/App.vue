@@ -27,8 +27,8 @@ document.title = "S-UI " + document.location.hostname
 </script>
 
 <style>
-.v-overlay .v-list-item,
-.v-field__input {
-  direction: ltr;
-}
+/* No blanket `direction: ltr` on inputs/list items: it forced every field
+   (Persian names, remarks, groups included) left-aligned with the caret on
+   the wrong side in RTL. Fields holding code/URLs set dir="ltr" themselves;
+   everything else follows the page direction set in locales/index.ts. */
 </style>

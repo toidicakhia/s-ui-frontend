@@ -5,7 +5,6 @@
     :expand-on-hover="!isMobile"
     :rail="!isMobile"
     :permanent="!isMobile"
-    @click="isMobile ? $emit('toggleDrawer') : null"
   >
     <v-list-item
       height="63"
@@ -16,7 +15,13 @@
         v-if="isMobile"
         #append
       >
-        <v-icon icon="mdi-close" />
+        <v-btn
+          icon="mdi-close"
+          density="comfortable"
+          variant="text"
+          :aria-label="$t('actions.close')"
+          @click="$emit('update:displayDrawer', false)"
+        />
       </template>
     </v-list-item>
 
@@ -32,6 +37,7 @@
         link
         :to="item.path"
         :active="router.currentRoute.value.path == item.path"
+        @click="isMobile ? $emit('update:displayDrawer', false) : null"
       >
         <template #prepend>
           <v-icon :icon="item.icon" />
@@ -55,10 +61,17 @@ import router from '@/router'
 import { logout } from '@/plugins/httputil'
 
 const props = defineProps<{ isMobile: boolean, displayDrawer: boolean }>()
-defineEmits<{ toggleDrawer: [] }>()
+const emit = defineEmits<{ toggleDrawer: [], 'update:displayDrawer': [boolean] }>()
 
-const showDrawer = computed((): boolean => {
-  return props.displayDrawer
+const showDrawer = computed({
+  get: (): boolean => props.displayDrawer,
+  // A temporary drawer asks to close itself on scrim tap, swipe and route
+  // change by emitting update:modelValue. A get-only computed swallowed
+  // that (readonly warning, drawer stuck open over the page), so forward
+  // the request to the parent, which owns the state.
+  set: (v: boolean) => {
+    if (props.isMobile && v !== props.displayDrawer) emit('update:displayDrawer', v)
+  },
 })
 
 const menu = [

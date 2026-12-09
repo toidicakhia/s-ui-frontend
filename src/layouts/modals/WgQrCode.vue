@@ -13,9 +13,11 @@
           <v-col>{{ $t('qr.wireguardTitle') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
-            <v-icon
-              :aria-label="$t('actions.close')"
+            <v-btn
               icon="mdi-close-box"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="$emit('close')"
             />
           </v-col>

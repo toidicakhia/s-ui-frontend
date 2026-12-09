@@ -222,10 +222,9 @@
     <v-col cols="12">
       <v-data-table
         :headers="headers"
-        :items="filterSettings.enabled ? filterSettings.filteredClients : clients"
-        :hide-default-footer="filterSettings.enabled ? filterSettings.filteredClients.length<=10 : clients.length<=10"
+        :items="filteredClients"
+        :hide-default-footer="hideFooter(filteredClients.length)"
         :items-per-page="itemPerPage"
-        hide-no-data
         fixed-header
         item-value="name"
         :mobile="smAndDown"
@@ -484,7 +483,37 @@ const filterSettings = ref({
   state: '',
   group: '-',
   text: '',
-  filteredClients: <ClientRow[]>[]
+})
+
+// Derived, not snapshotted in doFilter: the old copy went stale as soon as
+// the store refetched (deleted/reset clients lingered in the filtered view
+// until the operator re-applied the filter).
+const filteredClients = computed((): ClientRow[] => {
+  if (!filterSettings.value.enabled) return clients.value
+  let result = clients.value.slice()
+  if (filterSettings.value.group != '-') {
+    result = result.filter(c => c.group == filterSettings.value.group)
+  }
+  if (filterSettings.value.text.length>0) {
+    // includes, not search: String.search compiles its argument as a regular
+    // expression, so typing "a.b" matched anything with a character between a
+    // and b, and an unbalanced "(" threw out of the filter entirely.
+    const txt = filterSettings.value.text.toLowerCase()
+    result = result.filter(c =>
+      (c.name ?? '').toLowerCase().includes(txt) || (c.desc ?? '').toLowerCase().includes(txt))
+  }
+  switch (filterSettings.value.state) {
+    case "disable":
+      result = result.filter(c => c.enable == false)
+      break
+    case "expired":
+      result = result.filter(c => c.expiry > 0 && c.expiry < (Date.now()/1000) )
+      break
+    case "online":
+      result = result.filter(c => Data().onlines?.user?.includes(c.name))
+      break
+  }
+  return result
 })
 
 const filterItems = [
@@ -499,7 +528,7 @@ const headers = [
   { title: i18n.global.t('enable'), key: 'enable' },
   { title: i18n.global.t('client.desc'), key: 'desc' },
   { title: i18n.global.t('client.group'), key: 'group' },
-  { title: i18n.global.t('pages.inbounds'), key: 'inbounds', width: 10 },
+  { title: i18n.global.t('pages.inbounds'), key: 'inbounds' },
   { title: i18n.global.t('actions.action'), key: 'actions', sortable: false },
   // Sorted by what was used, not by the quota: with unlimited clients every
   // volume is 0 and the column did not sort at all (#1277).
@@ -512,6 +541,15 @@ const headers = [
 ]
 
 const itemPerPage = ref(localStorage.getItem('items-per-page') || '10')
+
+// The footer is only worth showing when the rows spill past one page of the
+// size the user actually picked (persisted), not a hardcoded 10: with 25 per
+// page a footer for 11-24 rows is noise, and with a stored 5 the rows beyond
+// 5 would have no pager to reach them.
+const hideFooter = (len: number) => {
+  const per = parseInt(itemPerPage.value)
+  return per > 0 && len <= per
+}
 
 const setItemPerPage = (items: number) => {
   itemPerPage.value = items.toString()
@@ -593,30 +631,6 @@ const closeSessions = () => {
 }
 
 const doFilter = () => {
-  let filteredClients = clients.value.slice()
-  if (filterSettings.value.group != '-') {
-    filteredClients = filteredClients.filter(c => c.group == filterSettings.value.group)
-  }
-  if (filterSettings.value.text.length>0) {
-    // includes, not search: String.search compiles its argument as a regular
-    // expression, so typing "a.b" matched anything with a character between a
-    // and b, and an unbalanced "(" threw out of the filter entirely.
-    const txt = filterSettings.value.text.toLowerCase()
-    filteredClients = filteredClients.filter(c =>
-      (c.name ?? '').toLowerCase().includes(txt) || (c.desc ?? '').toLowerCase().includes(txt))
-  }
-  switch (filterSettings.value.state) {
-    case "disable":
-      filteredClients = filteredClients.filter(c => c.enable == false)
-      break
-    case "expired":
-      filteredClients = filteredClients.filter(c => c.expiry > 0 && c.expiry < (Date.now()/1000) )
-      break
-    case "online":
-      filteredClients = filteredClients.filter(c => Data().onlines?.user?.includes(c.name))
-      break
-  }
-  filterSettings.value.filteredClients = filteredClients
   filterSettings.value.enabled = true
   filterMenu.value = false
 }
@@ -627,7 +641,6 @@ const clearFilter = () => {
     state: '',
     group: '-',
     text: '',
-    filteredClients: <ClientRow[]>[]
   }
   filterMenu.value = false
 }
@@ -682,6 +695,9 @@ const percentColor = (c: Client) => { return (c.up+c.down) >= c.volume ? 'error'
   min-height: 36px !important;
 }
 .v-data-table__tr--mobile td div {
-  width:max-content;
+  /* max-content lets the volume chip and full datetimes push the mobile
+     row past a phone screen instead of shrinking/wrapping. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 </style>

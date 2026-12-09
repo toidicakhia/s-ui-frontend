@@ -15,16 +15,20 @@
           <v-col>{{ $t('main.stats.title') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
-            <v-icon
+            <v-btn
               v-tooltip:top="$t('actions.update')"
-              :aria-label="$t('actions.update')"
               icon="mdi-refresh"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.update')"
               class="me-2"
               @click="refresh"
             />
-            <v-icon
-              :aria-label="$t('actions.close')"
+            <v-btn
               icon="mdi-close"
+              density="comfortable"
+              variant="text"
+              :aria-label="$t('actions.close')"
               @click="$emit('update:visible', false)"
             />
           </v-col>

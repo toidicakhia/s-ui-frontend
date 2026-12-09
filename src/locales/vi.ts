@@ -281,6 +281,7 @@ export default {
     links: "Liên kết",
     external: "Liên kết bên ngoài",
     sub: "Đăng ký bên ngoài",
+    local: "Cục bộ",
     delayStart: "Trì hoãn bắt đầu",
     autoReset: "Tự động đặt lại",
     resetDays: "Số ngày đặt lại",
@@ -464,6 +465,7 @@ export default {
     },
     wg: {
       privKey: "Khóa Riêng tư",
+      privKeyNotStored: "Không được lưu cho peer này",
       pubKey: "Khóa Công khai của Đối tác",
       psk: "Khóa được Chia sẻ trước",
       localIp: "IPs Cục bộ",

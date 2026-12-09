@@ -709,15 +709,25 @@ export default {
       },
       deep: true
     },
+    // Settings load async: if this tab mounted before the real string
+    // arrived, mounted() parsed the initial "" and never re-read. Re-read
+    // when the incoming value is not just our own write echoing back.
+    'settings.subJsonExt'(v: string) {
+      if (v && v !== JSON.stringify(this.subJsonExt, null, 2)) this.loadData()
+    },
   },
   mounted(){
     this.loadData()
   },
   methods: {
     loadData() {
-      if (this.$props.settings?.subJsonExt?.length>0){
-        this.subJsonExt = JSON.parse(this.$props.settings.subJsonExt)
-      } else {
+      try {
+        if (this.$props.settings?.subJsonExt?.length>0){
+          this.subJsonExt = JSON.parse(this.$props.settings.subJsonExt)
+        } else {
+          this.subJsonExt = <SubJson>{}
+        }
+      } catch {
         this.subJsonExt = <SubJson>{}
       }
     },

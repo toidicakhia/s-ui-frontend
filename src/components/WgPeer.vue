@@ -7,6 +7,9 @@
       <v-text-field
         v-model="privateKey"
         :label="$t('types.wg.privKey')"
+        :readonly="!hasStoredKey"
+        :hint="hasStoredKey ? undefined : $t('types.wg.privKeyNotStored')"
+        persistent-hint
         append-icon="mdi-key-star"
         hide-details
         @click:append="refreshKey"
@@ -92,13 +95,15 @@
         v-model="reserved"
         :label="'Reserved ' + $t('commaSeparated')"
         hide-details
+        @focus="reservedDraft = reserved"
+        @blur="reservedDraft = null"
       />
     </v-col>
   </v-row>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { WgPeer } from '@/types/endpoints'
 
 // One entry of the panel's own key store, which keeps the private key beside
@@ -147,12 +152,17 @@ const allowed_ips = computed({
   set: (v: string) => { data.value.allowed_ips = v.length > 0 ? v.split(',') : undefined },
 })
 
+// While the field is focused, show the draft as typed (trailing comma and
+// all); only the parsed numbers go to the model. Reading straight back from
+// the model swallowed the separator keystroke, so the next digit merged
+// into the previous number ("1,2" + "3" became "12,3"... then "123").
+const reservedDraft = ref<string | null | undefined>(null)
 const reserved = computed({
-  get: () => data.value.reserved?.join(','),
+  get: () => reservedDraft.value ?? data.value.reserved?.join(','),
   set: (v: string) => {
-    if (!v.endsWith(',')) {
-      data.value.reserved = v.length > 0 ? v.split(',').map(str => parseInt(str, 10)) : undefined
-    }
+    reservedDraft.value = v
+    const parts = v.split(',').map(str => str.trim()).filter(str => str.length > 0)
+    data.value.reserved = parts.length > 0 ? parts.map(str => parseInt(str, 10)) : undefined
   },
 })
 
@@ -172,7 +182,14 @@ const keepAlive = computed({
 })
 
 // The private key lives in the endpoint's key store, found by the public key
-// the peer is configured with.
+// the peer is configured with. A peer the store does not know (imported, or
+// added outside the panel) has nowhere to hold a typed key: the field is
+// read-only with a hint instead of silently discarding every keystroke.
+const hasStoredKey = computed(() => {
+  const keys = props.ext?.keys ?? []
+  return keys.findIndex(key => key.public_key == data.value.public_key) > -1
+})
+
 const privateKey = computed({
   get: (): string => {
     const keys = props.ext?.keys ?? []

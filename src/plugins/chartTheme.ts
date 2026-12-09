@@ -8,8 +8,9 @@ export const chartSeriesColors = {
     borderColor: 'rgba(255, 165, 0, 0.8)',
   },
   download: {
-    backgroundColor: 'rgba(0, 128, 0, 0.2)',
-    borderColor: 'rgba(0, 128, 0, 0.8)',
+    backgroundColor: 'rgba(0, 170, 0, 0.2)',
+    // Dark green at 0.8 alpha nearly vanishes on the dark surface; lift it.
+    borderColor: 'rgba(0, 190, 0, 0.9)',
   },
 }
 

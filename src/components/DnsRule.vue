@@ -335,7 +335,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import type { dnsRule as DnsRuleType } from '@/types/dns'
 
 // Only the fields this form reads or writes. The option groups are addressed
@@ -500,7 +500,9 @@ const source_port_range = computed({
   set(v: string) { rule.value.source_port_range = v.length>0 ? v.split(',') : [] }
 })
 
-onMounted(() => {
+// As in Rule.vue: re-seed when this instance is handed a different rule
+// object (instances are reused by index across deletions in the modal).
+function syncOptionsFromRule() {
   const ruleKeys = Object.keys(rule.value)
   if (optionDomain.value) {
     const enabledOption = domainKeys.filter(k => ruleKeys.includes(k))
@@ -518,7 +520,10 @@ onMounted(() => {
     const enabledOption = srcPortKeys.filter(k => ruleKeys.includes(k))
     srcPortOption.value = enabledOption.length>0 ? enabledOption[0] : 'source_port'
   }
-})
+}
+
+onMounted(syncOptionsFromRule)
+watch(() => model.value, syncOptionsFromRule)
 
 function updateDomainOption(option: string) {
   domainKeys.forEach(k => delete rule.value[k])

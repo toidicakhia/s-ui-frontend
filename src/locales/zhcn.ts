@@ -103,6 +103,13 @@ export default {
       exclStats: "排除图表数据",
       exclChanges: "排除变更数据",
       sbConfig: "下载 Sing-Box 配置",
+      uploading: "正在上传并检查备份…",
+      restarting: "备份已恢复，正在等待面板重启…",
+      restored: "面板已恢复运行。请使用备份中的管理员账户登录。",
+      tlsCleared: "备份中的证书文件无法在此服务器上加载，因此已为以下项关闭 HTTPS：{servers}。请在设置中填写新的证书路径。",
+      moved: "备份中的设置将面板地址改为 {url}",
+      openPanel: "打开面板",
+      notBack: "面板在一分钟内未能恢复。请使用以下命令查看服务日志：s-ui log",
     },
     stats: {
       title: "使用量与统计",
@@ -160,6 +167,8 @@ export default {
     closeSessions: "断开该用户",
     moveUp: "上移",
     moveDown: "下移",
+    sort: "排序",
+    replace: "替换",
   },
   urlTest: {
     custom: "自定义测试 URL",
@@ -212,6 +221,7 @@ export default {
     date: "日期",
     time: "时间",
     changes: "更改",
+    delChanges: "删除所有变更",
     actor: "执行者",
     key: "键",
     action: "操作",
@@ -236,8 +246,14 @@ export default {
     sslKey: "SSL 密钥 (Key) 路径",
     sslCert: "SSL 证书 (cert) 路径",
     webUri: "面板 URI",
+    trustedProxies: "受信代理",
+    trustedProxiesHint: "信任其 X-Forwarded-For / X-Forwarded-Proto 头的反向代理：IP 或 CIDR 网段，以逗号分隔；留空 = 不信任任何代理。重启面板后生效",
     sessionAge: "会话超时时限",
     trafficAge: "流量过期时限",
+    changesLog: "变更日志",
+    changesLogHint: "记录管理员和面板任务所做的变更，见 管理员 > 变更",
+    changesAge: "变更日志保留时间",
+    changesAgeHint: "每天删除早于此天数的记录；0 = 全部保留",
     statsBucketSeconds: "流量采样间隔",
     statsBucketSecondsHint: "流量记录按此秒数分桶存储；越大=行数越少，图表分辨率越低",
     timeLoc: "时区",
@@ -337,6 +353,11 @@ export default {
       dataCiphersFallback: "备用数据加密算法",
       options: "OpenVPN 选项",
       credentials: "登录凭据",
+      users: "用户",
+      push: "客户端配置",
+      pushHint: "仅写入下方用户的 .ovpn 文件，服务器不会推送。",
+      redirectGateway: "重定向网关",
+      qrTooLong: "内容过长，无法生成二维码。请下载文件，或点击此处复制。",
       tls: {
         ca: "证书颁发机构",
         caPath: "证书颁发机构路径",
@@ -506,16 +527,7 @@ export default {
       advExitNode: "广告出口节点",
       udpTimeout: "UDP 超时",
     },
-    ocm: {
-      credentialPath: "凭据路径",
-      usagesPath: "用量统计路径",
-      users: "用户",
-      userName: "名称",
-      userToken: "令牌",
-    },
-    ccm: {
-      credentialPath: "凭据路径",
-      usagesPath: "用量统计路径",
+    hysteriaRealm: {
       users: "用户",
       userName: "名称",
       userToken: "令牌",
@@ -539,7 +551,10 @@ export default {
     anytls: {
       idleInterval: "空闲会话检查间隔",
       idleTimeout: "空闲会话超时",
-      minIdle: "最小空闲会话数"
+      minIdle: "最小空闲会话数",
+      paddingDefault: "默认",
+      paddingRandom: "随机",
+      paddingCustom: "自定义"
     },
   },
   in: {
@@ -586,6 +601,7 @@ export default {
     idleTimeout: "空闲超时",
     pingTimeout: "Ping 超时",
     grpcServiceName: "gRPC 服务名称",
+    grpcServiceNameSlash: "包含 \"/\"：大多数客户端（Xray、sing-box）将无法连接。请仅使用字母、数字和 - _ .",
     grpcPws: "允许无流时保持连接",
   },
   mux: {
@@ -609,6 +625,8 @@ export default {
       sniff: "嗅探",
       resolve: "解析",
     },
+    name: "名称",
+    conditions: "条件",
     add: "添加规则",
     simple: "简单",
     logical: "逻辑",
@@ -674,6 +692,16 @@ export default {
       errFetch: "获取失败：{message}",
       errNoFile: "未选择文件。",
       errNoArraysInFile: '文件中未找到 "rules" 或 "rule_set"。',
+    },
+  },
+  endpoint: {
+    import: {
+      button: "导入",
+      title: "导入端点",
+      text: "粘贴文本",
+      file: "上传文件",
+      hint: "WireGuard .conf、OpenVPN .ovpn 或 sing-box JSON（单个端点、列表或包含 \"endpoints\" 数组的配置）。格式根据内容自动识别。",
+      selectFile: "选择 .conf、.ovpn 或 .json 文件",
     },
   },
   ruleset: {

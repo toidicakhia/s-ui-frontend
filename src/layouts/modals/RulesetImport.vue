@@ -196,6 +196,7 @@
           color="primary"
           variant="tonal"
           :disabled="newCount === 0"
+          :loading="saving"
           @click="save"
         >
           {{ $t('actions.save') }}
@@ -214,6 +215,8 @@ interface ImportItem { tag: string; url: string; format: ruleset['format']; exis
 export default {
   props: {
     visible: { type: Boolean, required: true },
+    // The page is sending what this form gave it.
+    saving: { type: Boolean, default: false },
     outTags: { type: Array as PropType<string[]>, required: true },
     rsTags: { type: Array as PropType<string[]>, required: true },
   },

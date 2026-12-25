@@ -103,6 +103,13 @@ export default {
       exclStats: "Исключить графики",
       exclChanges: "Исключить изменения",
       sbConfig: "Скачать конфигурацию Sing-Box",
+      uploading: "Загрузка и проверка резервной копии…",
+      restarting: "Резервная копия восстановлена. Ожидание перезапуска панели…",
+      restored: "Панель снова доступна. Войдите под учётной записью администратора из резервной копии.",
+      tlsCleared: "Файлы сертификатов из резервной копии не удаётся загрузить на этом сервере, поэтому HTTPS отключён для: {servers}. Укажите новые пути к сертификатам в настройках.",
+      moved: "Настройки из резервной копии переносят панель на {url}",
+      openPanel: "Открыть панель",
+      notBack: "Панель не запустилась в течение минуты. Проверьте журнал службы командой: s-ui log",
     },
     stats: {
       title: "Использование и количество",
@@ -159,6 +166,8 @@ export default {
     closeSessions: "Отключить пользователя",
     moveUp: "Переместить вверх",
     moveDown: "Переместить вниз",
+    sort: "Изменить порядок",
+    replace: "Заменить",
     apply: "Применить",
   },
   urlTest: {
@@ -212,6 +221,7 @@ export default {
     date: "Дата",
     time: "Время",
     changes: "Изменения",
+    delChanges: "Удалить все изменения",
     actor: "Исполнитель",
     key: "Ключ",
     action: "Действие",
@@ -236,8 +246,14 @@ export default {
     sslKey: "Путь к SSL ключу",
     sslCert: "Путь к SSL сертификату",
     webUri: "URI панели",
+    trustedProxies: "Доверенные прокси",
+    trustedProxiesHint: "Обратные прокси, чьим заголовкам X-Forwarded-For / X-Forwarded-Proto доверяют: IP или диапазоны CIDR через запятую; пусто = никому. Применяется после перезапуска панели",
     sessionAge: "Максимальная длительность сессии",
     trafficAge: "Максимальная длительность трафика",
+    changesLog: "Журнал изменений",
+    changesLogHint: "Записывать изменения администраторов и заданий панели, см. Администраторы > Изменения",
+    changesAge: "Макс. срок журнала изменений",
+    changesAgeHint: "Записи старше указанного числа дней удаляются ежедневно; 0 = хранить все",
     statsBucketSeconds: "Интервал выборки трафика",
     statsBucketSecondsHint: "Записи трафика группируются в интервалы такой длины (сек); больше = меньше строк, ниже детализация графика",
     timeLoc: "Часовой пояс",
@@ -337,6 +353,11 @@ export default {
       dataCiphersFallback: "Запасной шифр данных",
       options: "Параметры OpenVPN",
       credentials: "Учётные данные",
+      users: "Пользователи",
+      push: "Конфиг клиента",
+      pushHint: "Записывается только в файлы .ovpn пользователей ниже; сервер это не отправляет (push).",
+      redirectGateway: "Перенаправить шлюз",
+      qrTooLong: "Слишком длинно для QR-кода. Скачайте файл или нажмите здесь, чтобы скопировать.",
       tls: {
         ca: "Удостоверяющий центр (CA)",
         caPath: "Путь к УЦ (CA)",
@@ -506,16 +527,7 @@ export default {
       advExitNode: "Рекламируемый выходной узел",
       udpTimeout: "Таймаут UDP",
     },
-    ocm: {
-      credentialPath: "Путь к учетным данным",
-      usagesPath: "Путь к статистике",
-      users: "Пользователи",
-      userName: "Имя",
-      userToken: "Токен",
-    },
-    ccm: {
-      credentialPath: "Путь к учетным данным",
-      usagesPath: "Путь к статистике",
+    hysteriaRealm: {
       users: "Пользователи",
       userName: "Имя",
       userToken: "Токен",
@@ -539,7 +551,10 @@ export default {
     anytls: {
       idleInterval: "Интервал проверки неактивных сессий",
       idleTimeout: "Тайм-аут неактивной сессии",
-      minIdle: "Минимум неактивных сессий"
+      minIdle: "Минимум неактивных сессий",
+      paddingDefault: "По умолчанию",
+      paddingRandom: "Случайная",
+      paddingCustom: "Своя"
     },
   },
   in: {
@@ -586,6 +601,7 @@ export default {
     idleTimeout: "Таймаут бездействия",
     pingTimeout: "Таймаут пинга",
     grpcServiceName: "Имя службы",
+    grpcServiceNameSlash: "Содержит «/»: большинство клиентов (Xray, sing-box) не подключатся. Используйте буквы, цифры, - _ .",
     grpcPws: "Разрешить без потока",
   },
   mux: {
@@ -609,6 +625,8 @@ export default {
       sniff: "Сниффер",
       resolve: "Разрешить",
     },
+    name: "Имя",
+    conditions: "Условия",
     add: "Добавить правило",
     simple: "Простое",
     logical: "Логическое",
@@ -674,6 +692,16 @@ export default {
       errFetch: "Ошибка загрузки: {message}",
       errNoFile: "Файл не выбран.",
       errNoArraysInFile: 'В файле нет "rules" или "rule_set".',
+    },
+  },
+  endpoint: {
+    import: {
+      button: "Импорт",
+      title: "Импорт эндпоинтов",
+      text: "Вставить текст",
+      file: "Загрузить файл",
+      hint: "WireGuard .conf, OpenVPN .ovpn или JSON sing-box (один эндпоинт, список или конфиг с массивом \"endpoints\"). Формат определяется по содержимому.",
+      selectFile: "Выберите файл .conf, .ovpn или .json",
     },
   },
   ruleset: {

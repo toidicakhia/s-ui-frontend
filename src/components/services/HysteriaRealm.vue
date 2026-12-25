@@ -1,7 +1,7 @@
 <template>
   <v-card subtitle="Hysteria Realm">
     <v-card-title class="d-flex align-center justify-space-between text-subtitle-2">
-      <span>{{ $t('types.ocm.users') }}</span>
+      <span>{{ $t('types.hysteriaRealm.users') }}</span>
       <v-chip
         color="primary"
         density="compact"
@@ -36,7 +36,7 @@
         >
           <v-text-field
             v-model="user.name"
-            :label="$t('types.ocm.userName')"
+            :label="$t('types.hysteriaRealm.userName')"
             hide-details
           />
         </v-col>
@@ -46,7 +46,7 @@
         >
           <v-text-field
             v-model="user.token"
-            :label="$t('types.ocm.userToken')"
+            :label="$t('types.hysteriaRealm.userToken')"
             hide-details
           >
             <template #append-inner>

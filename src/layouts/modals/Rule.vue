@@ -12,6 +12,17 @@
       <v-divider />
       <v-card-text class="card-text--standard">
         <v-row>
+          <v-col cols="12">
+            <!-- The panel's own label for the rule; sing-box never sees it. -->
+            <v-text-field
+              v-model="ruleName"
+              :label="$t('rule.name')"
+              hide-details
+              clearable
+            />
+          </v-col>
+        </v-row>
+        <v-row>
           <v-col
             cols="12"
             sm="6"
@@ -305,7 +316,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -316,11 +327,12 @@
 </template>
 
 <script lang="ts">
+import { i18n } from '@/locales'
 import { PropType } from 'vue'
 import { rule, actionKeys } from '@/types/rules'
 import RuleOptions from '@/components/Rule.vue'
 import DocLink from '@/components/DocLink.vue'
-import { i18n } from '@/locales'
+import { hiddenOptions } from '@/plugins/ruleOptions'
 
 // The form assembles a rule field by field and also addresses fields by key
 // name at runtime, so it carries an index signature alongside what it reads.
@@ -333,8 +345,6 @@ interface RuleFields {
   outbound?: string
   override_address?: string
   override_port?: number
-  network_strategy?: string
-  fallback_delay?: string
   udp_disable_domain_unmapping?: boolean
   udp_connect?: boolean
   udp_timeout?: string
@@ -353,12 +363,25 @@ interface RuleFields {
 // loaded they are copied in field by field, so they are absent for a moment.
 type RuleDraft = RuleFields & { type: string, mode: string, rules: rule[] }
 
+// What the form has an input for, by action.
+const inputs: Record<string, string[]> = {
+  'route': ['outbound'],
+  'route-options': ['override_address', 'override_port', 'udp_disable_domain_unmapping', 'udp_connect', 'udp_timeout'],
+  'reject': ['method', 'no_drop'],
+  'sniff': ['sniffer', 'timeout'],
+  'resolve': ['strategy', 'server'],
+}
+
 export default {
   components: { DocLink, RuleOptions },
   props: {
     visible: { type: Boolean, required: true },
+    // The page is sending what this form gave it.
+    saving: { type: Boolean, default: false },
     // A JSON string of the rule being edited, empty when adding a new one.
     data: { type: String, default: '' },
+    // The name of the rule being edited.
+    name: { type: String, default: '' },
     index: { type: Number, required: true },
     clients: { type: Array as PropType<string[]>, default: () => [] },
     inTags: { type: Array as PropType<string[]>, default: () => [] },
@@ -369,7 +392,9 @@ export default {
   data() {
     return {
       title: 'add',
-      loading: false,
+      ruleName: '',
+      // the rule as it was opened
+      stored: <Record<string, unknown>>{},
       ruleData: <RuleDraft>{
         type: 'logical',
         mode: 'and',
@@ -426,7 +451,10 @@ export default {
     updateData() {
       if (this.$props.index != -1) {
         const newData = JSON.parse(this.$props.data)
-        if (newData.type) {
+        this.stored = JSON.parse(this.$props.data)
+        // sing-box takes a rule without one for a route
+        newData.action ??= 'route'
+        if (newData.type == 'logical') {
           this.ruleData = newData
         } else {
           this.ruleData = {
@@ -442,9 +470,11 @@ export default {
             }
           })
         }
+        this.ruleName = this.$props.name
         this.title = 'edit'
       }
       else {
+        this.stored = {}
         this.ruleData = <RuleDraft>{
             type: 'simple',
             mode: 'and',
@@ -453,6 +483,7 @@ export default {
             action: 'route',
             outbound: this.$props.outTags[0]?? 'direct',
           }
+        this.ruleName = ''
         this.title = 'add'
       }
     },
@@ -461,7 +492,6 @@ export default {
       this.$emit('close')
     },
     saveChanges() {
-      this.loading = true
       let newRule: RuleFields = {
         action: this.ruleData.action,
         invert: this.ruleData.invert? this.ruleData.invert : undefined,
@@ -493,6 +523,8 @@ export default {
           break
       }
 
+      newRule = { ...hiddenOptions(this.stored, newRule.action, actionKeys, inputs), ...newRule }
+
       // Add rules
       if (this.ruleData.type == 'simple'){
         newRule = { ...this.ruleData.rules[0], ...newRule }
@@ -501,8 +533,7 @@ export default {
         newRule.mode = this.ruleData.mode
         newRule.rules = this.ruleData.rules
       }
-      this.$emit('save', newRule)
-      this.loading = false
+      this.$emit('save', newRule, (this.ruleName ?? '').trim())
     },
     deleteRule(index:number) {
       this.ruleData.rules.splice(index,1)

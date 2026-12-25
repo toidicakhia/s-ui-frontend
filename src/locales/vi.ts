@@ -103,6 +103,13 @@ export default {
       exclStats: "Loại trừ các biểu đồ",
       exclChanges: "Loại trừ các thay đổi",
       sbConfig: "Tải xuống cấu hình Sing-Box",
+      uploading: "Đang tải lên và kiểm tra bản sao lưu…",
+      restarting: "Đã khôi phục bản sao lưu. Đang chờ bảng điều khiển khởi động lại…",
+      restored: "Bảng điều khiển đã hoạt động trở lại. Hãy đăng nhập bằng tài khoản quản trị trong bản sao lưu.",
+      tlsCleared: "Không thể tải các tệp chứng chỉ trong bản sao lưu trên máy chủ này, vì vậy HTTPS đã tắt cho: {servers}. Hãy đặt đường dẫn chứng chỉ mới trong Cài đặt.",
+      moved: "Cài đặt trong bản sao lưu chuyển bảng điều khiển sang {url}",
+      openPanel: "Mở bảng điều khiển",
+      notBack: "Bảng điều khiển không khởi động lại trong vòng một phút. Kiểm tra nhật ký dịch vụ bằng lệnh: s-ui log",
     },
     stats: {
       title: "Thống kê sử dụng",
@@ -160,6 +167,8 @@ export default {
     closeSessions: "Ngắt kết nối người dùng",
     moveUp: "Di chuyển lên",
     moveDown: "Di chuyển xuống",
+    sort: "Sắp xếp lại",
+    replace: "Thay thế",
   },
   urlTest: {
     custom: "URL kiểm tra tùy chỉnh",
@@ -212,6 +221,7 @@ export default {
     date: "Ngày",
     time: "Thời gian",
     changes: "Thay đổi",
+    delChanges: "Xóa tất cả thay đổi",
     actor: "Diễn viên",
     key: "Khóa",
     action: "Hành động",
@@ -236,8 +246,14 @@ export default {
     sslKey: "Đường dẫn khóa SSL",
     sslCert: "Đường dẫn chứng chỉ SSL",
     webUri: "URI bảng điều khiển",
+    trustedProxies: "Proxy tin cậy",
+    trustedProxiesHint: "Các reverse proxy được tin tưởng tiêu đề X-Forwarded-For / X-Forwarded-Proto: IP hoặc dải CIDR, phân tách bằng dấu phẩy; để trống = không tin ai. Có hiệu lực sau khi khởi động lại bảng điều khiển",
     sessionAge: "Tuổi tối đa của phiên",
     trafficAge: "Tuổi lưu thông tối đa",
+    changesLog: "Nhật ký thay đổi",
+    changesLogHint: "Ghi lại thay đổi của quản trị viên và tác vụ của bảng điều khiển, xem tại Quản trị > Thay đổi",
+    changesAge: "Thời hạn nhật ký thay đổi",
+    changesAgeHint: "Mục cũ hơn số ngày này sẽ bị xóa hằng ngày; 0 = giữ tất cả",
     statsBucketSeconds: "Khoảng lấy mẫu lưu lượng",
     statsBucketSecondsHint: "Bản ghi lưu lượng được gộp theo số giây này; lớn hơn = ít dòng hơn, độ phân giải biểu đồ thấp hơn",
     timeLoc: "Vị trí múi giờ",
@@ -337,6 +353,11 @@ export default {
       dataCiphersFallback: "Mã hoá dữ liệu dự phòng",
       options: "Tùy chọn OpenVPN",
       credentials: "Thông tin đăng nhập",
+      users: "Người dùng",
+      push: "Cấu hình máy khách",
+      pushHint: "Chỉ được ghi vào tệp .ovpn của những người dùng bên dưới; máy chủ không push nó.",
+      redirectGateway: "Chuyển hướng Gateway",
+      qrTooLong: "Quá dài để tạo mã QR. Hãy tải tệp xuống hoặc nhấn vào đây để sao chép.",
       tls: {
         ca: "Tổ chức chứng thực (CA)",
         caPath: "Đường dẫn CA",
@@ -506,16 +527,7 @@ export default {
       advExitNode: "Quảng bá Nút thoát",
       udpTimeout: "Thời gian Chờ UDP",
     },
-    ocm: {
-      credentialPath: "Đường dẫn Thông tin xác thực",
-      usagesPath: "Đường dẫn Thống kê",
-      users: "Người dùng",
-      userName: "Tên",
-      userToken: "Token",
-    },
-    ccm: {
-      credentialPath: "Đường dẫn Thông tin xác thực",
-      usagesPath: "Đường dẫn Thống kê",
+    hysteriaRealm: {
       users: "Người dùng",
       userName: "Tên",
       userToken: "Token",
@@ -539,7 +551,10 @@ export default {
     anytls: {
       idleInterval: "Khoảng kiểm tra phiên nhàn rỗi",
       idleTimeout: "Thời gian chờ phiên nhàn rỗi",
-      minIdle: "Số phiên nhàn rỗi tối thiểu"
+      minIdle: "Số phiên nhàn rỗi tối thiểu",
+      paddingDefault: "Mặc định",
+      paddingRandom: "Ngẫu nhiên",
+      paddingCustom: "Tùy chỉnh"
     },
   },
   in: {
@@ -586,6 +601,7 @@ export default {
     idleTimeout: "Thời gian Chờ Chờ đợi",
     pingTimeout: "Thời gian Chờ Ping",
     grpcServiceName: "Tên Dịch vụ",
+    grpcServiceNameSlash: "Chứa \"/\": hầu hết client (Xray, sing-box) sẽ không kết nối được. Chỉ dùng chữ, số và - _ .",
     grpcPws: "Cho phép mà không Có Luồng",
   },
   mux: {
@@ -609,6 +625,8 @@ export default {
       sniff: "Nhận diện",
       resolve: "Phân giải",
     },
+    name: "Tên",
+    conditions: "Điều kiện",
     add: "Thêm Quy tắc",
     simple: "Đơn giản",
     logical: "Logic",
@@ -674,6 +692,16 @@ export default {
       errFetch: "Lỗi tải: {message}",
       errNoFile: "Chưa chọn tệp.",
       errNoArraysInFile: 'Không tìm thấy "rules" hoặc "rule_set" trong tệp.',
+    },
+  },
+  endpoint: {
+    import: {
+      button: "Nhập",
+      title: "Nhập endpoint",
+      text: "Dán văn bản",
+      file: "Tải tệp lên",
+      hint: "Tệp WireGuard .conf, OpenVPN .ovpn hoặc JSON sing-box (một endpoint, một danh sách hoặc cấu hình có mảng \"endpoints\"). Định dạng được nhận diện từ nội dung.",
+      selectFile: "Chọn tệp .conf, .ovpn hoặc .json",
     },
   },
   ruleset: {

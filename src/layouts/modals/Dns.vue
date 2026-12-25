@@ -255,6 +255,7 @@
           color="primary"
           variant="tonal"
           :disabled="!validate"
+          :loading="saving"
           @click="save"
         >
           {{ $t('actions.save') }}
@@ -284,6 +285,8 @@ export default {
   components: { DocLink, DialVue, oTlsVue, Headers },
   props: {
     visible: { type: Boolean, required: true },
+    // The page is sending what this form gave it.
+    saving: { type: Boolean, default: false },
     // A JSON string of the DNS server being edited, empty when adding one.
     data: { type: String, default: '' },
     index: { type: Number, required: true },
@@ -307,7 +310,7 @@ export default {
     // Existing DNS servers minus the one being edited: rules select a server
     // by tag, so two servers sharing a tag would be ambiguous.
     takenTags(): string[] {
-      const servers = Data().config.dns?.servers ?? []
+      const servers = Data().dnsServers
       return servers.filter((_, i) => i != this.$props.index).map(s => s.tag as string)
     },
     validate(): boolean {

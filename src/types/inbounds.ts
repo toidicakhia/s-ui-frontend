@@ -255,17 +255,8 @@ const defaultValues: Record<InType, Inbound> = {
   tuic: <TUIC>{ type: InTypes.TUIC, congestion_control: "cubic", tls_id: 0 },
   hysteria2: <Hysteria2>{ type: InTypes.Hysteria2, tls_id: 0 },
   vless: <VLESS>{ type: InTypes.VLESS, tls_id: 0, transport: {} },
-  anytls: <AnyTls>{ type: InTypes.AnyTls, tls_id: 0, padding_scheme: [
-    "stop=8",
-    "0=30-30",
-    "1=100-400",
-    "2=400-500,c,500-1000,c,500-1000,c,500-1000,c,500-1000",
-    "3=9-9,500-1000",
-    "4=500-1000",
-    "5=500-1000",
-    "6=500-1000",
-    "7=500-1000"
-  ]},
+  // No padding_scheme: empty means the core default, which follows the library.
+  anytls: <AnyTls>{ type: InTypes.AnyTls, tls_id: 0 },
   tun: <Tun>{ type: InTypes.Tun, mtu: 9000, stack: 'system', udp_timeout: '5m', auto_route: false },
   redirect: <Redirect>{ type: InTypes.Redirect },
   tproxy: <TProxy>{ type: InTypes.TProxy },
@@ -297,4 +288,27 @@ export function createInbound<T extends Inbound>(type: InType,json?: Partial<T>)
   const defaultObject: Inbound = { ...structuredClone(defaultValues[type] ?? {}), ...(json ?? {}) }
   generateSecrets(defaultObject)
   return defaultObject
+}
+
+// A clone is a new inbound on a new port. Client links are built from addrs, so
+// an entry that still pointed at the source's listen port would send clients to
+// the original inbound. Entries on another port (a CDN on 443, say) were set up
+// that way on purpose and are kept.
+export function cloneInbound(source: Inbound, tag: string, listenPort: number): Inbound {
+  const copy = createInbound(source.type, {
+    ...source,
+    id: 0,
+    tag,
+    listen_port: listenPort,
+    // An inbound's clients live on the client rows, so the copy starts with
+    // none. With no users a mixed, socks or http inbound lets everybody in,
+    // and shadowsocks and snell accept the copied key alone. Keep the clone
+    // switched off until the operator has assigned clients and turns it on.
+    enable: false,
+  })
+  if (copy.addrs) {
+    copy.addrs = copy.addrs.map(addr =>
+      addr.server_port === source.listen_port ? { ...addr, server_port: listenPort } : addr)
+  }
+  return copy
 }

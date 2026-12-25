@@ -234,7 +234,7 @@ import InboundVue from '@/layouts/modals/Inbound.vue'
 import Stats from '@/layouts/modals/Stats.vue'
 import Sessions from '@/layouts/modals/Sessions.vue'
 import { computed, ref } from 'vue'
-import { createInbound, Inbound } from '@/types/inbounds'
+import { cloneInbound, Inbound } from '@/types/inbounds'
 import { tls } from '@/types/tls'
 import RandomUtil from '@/plugins/randomUtil'
 
@@ -298,11 +298,7 @@ const clone = async (id: number) => {
     const inboundArray = await Data().loadInbounds([id])
     const inbound = inboundArray[0]
     let newTag = inbound.type + "-" + RandomUtil.randomSeq(3)
-    const newInbound = createInbound(inbound.type, { ...inbound,
-      id: 0,
-      tag: newTag,
-      listen_port: RandomUtil.randomIntRange(10000, 60000),
-    })
+    const newInbound = cloneInbound(inbound, newTag, RandomUtil.randomIntRange(10000, 60000))
     await Data().save("inbounds", "new", newInbound)
   } finally {
     cloneLoading.value = { ...cloneLoading.value, [id]: false }

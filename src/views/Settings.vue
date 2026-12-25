@@ -157,9 +157,21 @@
               md="4"
             >
               <v-text-field
-                v-model="sessionMaxAge"
-                type="text"
-                inputmode="numeric"
+                v-model="settings.trustedProxies"
+                v-tooltip:top="$t('setting.trustedProxiesHint')"
+                :label="$t('setting.trustedProxies')"
+                hide-details
+                placeholder="127.0.0.0/8,::1/128"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model.number="sessionMaxAge"
+                type="number"
                 min="0"
                 :label="$t('setting.sessionAge')"
                 :suffix="$t('date.m')"
@@ -219,6 +231,37 @@
                 :label="$t('setting.globalReset')"
                 hide-details
                 placeholder="0 0 1 * *"
+              />
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-switch
+                v-model="changesLog"
+                v-tooltip:top="$t('setting.changesLogHint')"
+                color="primary"
+                :label="$t('setting.changesLog')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model.number="changesAge"
+                v-tooltip:top="$t('setting.changesAgeHint')"
+                type="number"
+                min="0"
+                :disabled="!changesLog"
+                :label="$t('setting.changesAge')"
+                :suffix="$t('date.d')"
+                hide-details
               />
             </v-col>
           </v-row>
@@ -354,6 +397,7 @@ const settings = ref({
 	webKeyFile: "",
   webPath: "/app/",
   webURI: "",
+  trustedProxies: "127.0.0.0/8,::1/128",
 	sessionMaxAge: "0",
   trafficAge: "30",
   statsBucketSeconds: "60",
@@ -371,6 +415,8 @@ const settings = ref({
   subClashSprtAll: "false",
   subClashUdp: "false",
   globalReset: "",
+  changesLog: "true",
+  changesAge: "0",
 })
 
 // The panel settings, exactly as the block above spells them out.
@@ -399,7 +445,11 @@ const setData = (data: PanelSettings) => {
 const save = async () => {
   normalizeNumericSettings()
   loading.value = true
-  const msg = await HttpUtils.post<{ settings: PanelSettings }>('api/save', { object: 'settings', action: 'set', data: JSON.stringify(settings.value) })
+  // Only what this form changed. Posting the whole form wrote back every value
+  // it was loaded with, so a page left open across a restore -- or in another
+  // tab -- silently undid whatever had changed since (#1374).
+  const changed = FindDiff.changed(settings.value, oldSettings.value)
+  const msg = await HttpUtils.post<{ settings: PanelSettings }>('api/save', { object: 'settings', action: 'set', data: JSON.stringify(changed) })
   if (msg.success) {
     push.success({
       title: i18n.global.t('success'),
@@ -517,6 +567,16 @@ const sessionMaxAge = computed({
 const trafficAge = computed({
   get: () => settings.value.trafficAge ?? '',
   set: (v: string) => { settings.value.trafficAge = v ?? '' }
+})
+
+const changesLog = computed({
+  get: () => { return settings.value.changesLog != "false" },
+  set: (v:boolean) => { settings.value.changesLog = v ? "true" : "false" }
+})
+
+const changesAge = computed({
+  get: () => { return settings.value.changesAge?.length>0 ? parseInt(settings.value.changesAge) : 0 },
+  set: (v:number) => { settings.value.changesAge = v>0 ? Math.floor(v).toString() : "0" }
 })
 
 const statsBucketSeconds = computed({

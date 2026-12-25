@@ -26,7 +26,7 @@
           />
         </v-col>
       </v-row>
-      <v-row class="d-flex align-center justify-center">
+      <v-row class="dashboard-actions justify-center">
         <v-col cols="auto">
           <v-dialog
             v-model="menu"
@@ -38,9 +38,9 @@
               <v-btn
                 v-bind="props"
                 variant="tonal"
-                elevation="3"
+                append-icon="mdi-star-plus"
               >
-                {{ $t('main.tiles') }} <v-icon icon="mdi-star-plus" />
+                {{ $t('main.tiles') }}
               </v-btn>
             </template>
             <v-card rounded="xl">
@@ -102,30 +102,30 @@
           <v-btn
             variant="tonal"
             hide-details
-            elevation="3"
+            append-icon="mdi-backup-restore"
             @click="backupModal.visible = true"
           >
-            {{ $t('main.backup.title') }} <v-icon icon="mdi-backup-restore" />
+            {{ $t('main.backup.title') }}
           </v-btn>
         </v-col>
         <v-col cols="auto">
           <v-btn
             variant="tonal"
             hide-details
-            elevation="3"
+            append-icon="mdi-list-box-outline"
             @click="logModal.visible = true"
           >
-            {{ $t('basic.log.title') }} <v-icon icon="mdi-list-box-outline" />
+            {{ $t('basic.log.title') }}
           </v-btn>
         </v-col>
         <v-col cols="auto">
           <v-btn
             variant="tonal"
             hide-details
-            elevation="3"
+            append-icon="mdi-chart-box-outline"
             @click="usageStatsModal.visible = true"
           >
-            {{ $t('main.stats.title') }} <v-icon icon="mdi-chart-box-outline" />
+            {{ $t('main.stats.title') }}
           </v-btn>
         </v-col>
       </v-row>
@@ -626,3 +626,28 @@ const restartSingbox = async () => {
   loading.value = false
 }
 </script>
+
+<style scoped>
+@media (max-width: 599px) {
+  .dashboard-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-actions > .v-col,
+  .dashboard-actions .v-btn {
+    width: 100%;
+    height: 100%;
+  }
+
+  .dashboard-actions .v-btn {
+    min-height: 52px;
+    padding: 8px;
+  }
+
+  .dashboard-actions :deep(.v-btn__content) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+</style>

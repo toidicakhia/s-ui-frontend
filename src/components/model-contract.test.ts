@@ -298,3 +298,62 @@ describe('modals close through the control object their parent owns', () => {
     wrapper.unmount()
   })
 })
+
+describe('repeated form rows', () => {
+  it.each([
+    ['headers', () => import('./Headers.vue'), 'Host', ''],
+    ['torrc', () => import('./protocols/Tor.vue'), '', ''],
+    ['servers', () => import('./services/SSMAPI.vue'), '/ss1', 'a'],
+  ] as const)('keeps an empty first value in %s', async (field, load, key, added) => {
+    const data = { [field]: { [key]: '' } }
+    const wrapper = mount((await load()).default as Component, {
+      props: { data, ...(field === 'servers' ? { ssTags: ['a'] } : {}) },
+      global: { plugins: [vuetify, i18n] },
+    })
+    await wrapper.get('.mdi-plus').trigger('click')
+    expect(data[field][key]).toEqual(['', added])
+    wrapper.unmount()
+  })
+
+  it('keeps existing DNS answers while adding and naming a new host', async () => {
+    setActivePinia(createPinia())
+    const data = JSON.stringify({ type: 'hosts', tag: 'dns', predefined: { localhost: ['10.0.0.1'] } })
+    const wrapper = mount((await import('@/layouts/modals/Dns.vue')).default, {
+      props: { visible: false, index: 0, data },
+      global: { plugins: [vuetify, i18n], stubs: { VDialog: { template: '<div><slot /></div>' } } },
+    })
+    await wrapper.setProps({ visible: true })
+    await wrapper.get('.mdi-plus').trigger('click')
+    const fields = wrapper.findAll<HTMLInputElement>('.nested-card input')
+    expect(fields).toHaveLength(4)
+    expect(fields[1].element.value).toBe('10.0.0.1')
+    const save = wrapper.get('.v-card-actions button:last-child')
+    await fields[2].setValue('localhost')
+    expect(save.attributes('disabled')).toBeDefined()
+    await fields[2].setValue('example.org')
+    await save.trigger('click')
+    expect(wrapper.emitted('save')?.[0][0]).toMatchObject({
+      predefined: { localhost: ['10.0.0.1'], 'example.org': ['127.0.0.1', '::1'] },
+    })
+    wrapper.unmount()
+  })
+})
+
+it('ignores a late sessions response after switching clients', async () => {
+  const http = (await import('@/plugins/httputil')).default
+  const first = Promise.withResolvers<{ success: boolean, msg: string, obj: object[] }>()
+  vi.mocked(http.get).mockReturnValueOnce(first.promise)
+    .mockResolvedValueOnce({ success: true, msg: '', obj: [{ id: 'new' }] })
+  const wrapper = mount((await import('@/layouts/modals/Sessions.vue')).default, {
+    props: { visible: false, resource: 'user', tag: 'a' },
+    global: { plugins: [vuetify, i18n], stubs: { VDialog: { template: '<div><slot /></div>' }, VDataTable: true } },
+  })
+  await wrapper.setProps({ visible: true })
+  await wrapper.setProps({ visible: false })
+  await wrapper.setProps({ visible: true, tag: 'b' })
+  first.resolve({ success: true, msg: '', obj: [{ id: 'old' }] })
+  await first.promise
+  await wrapper.vm.$nextTick()
+  expect(wrapper.getComponent({ name: 'VDataTable' }).props('items')).toEqual([{ id: 'new' }])
+  wrapper.unmount()
+})

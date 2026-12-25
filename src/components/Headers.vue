@@ -103,7 +103,7 @@ export default {
           let headers: Record<string, string | string[]> = {}
           v.forEach((h:Header) => {
             const current = headers[h.name]
-            if (current) {
+            if (Object.hasOwn(headers, h.name)) {
               if (Array.isArray(current)) {
                 current.push(h.value)
               } else {

@@ -572,10 +572,43 @@
   padding: 20px 20px 0;
 }
 
-/* Keep option cards on the same 20px inset as FormSection. Cards outside a
-   dialog keep their own compact padding. */
+/* Adjacent rows share one inset, including across empty conditional rows. */
 .v-dialog .card-text--standard .v-card:not(.service-card) > .v-row {
   padding: 20px;
+}
+
+.v-dialog .card-text--standard .v-card:not(.service-card) > .v-row:has(> *) ~ .v-row {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Let localized options wrap inside the available column instead of being
+   clipped by the fixed-height toggle group. */
+.v-dialog .v-btn-toggle.v-btn-group--horizontal {
+  width: max-content;
+  max-width: 100%;
+  height: auto;
+  flex-wrap: wrap;
+  border-radius: var(--ui-radius-sm) !important;
+  background: var(--ui-surface-hover);
+}
+
+.v-dialog .v-btn-toggle > .v-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  height: auto;
+  padding: 6px 12px;
+}
+
+.v-dialog .v-btn-toggle .v-btn__content {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.v-dialog .v-btn-toggle > .v-btn--active {
+  color: rgb(var(--v-theme-primary));
+  background: var(--ui-primary-soft);
 }
 
 /* ---- Tabs -------------------------------------------------------------- */

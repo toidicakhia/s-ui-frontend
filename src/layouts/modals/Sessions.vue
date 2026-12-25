@@ -251,16 +251,23 @@ const headers = computed(() => {
   }
 })
 
+let requestId = 0
 const loadData = async () => {
+  if (!props.visible || loading.value || closing.value) return
+  const id = ++requestId
   loading.value = true
   const msg = await HttpUtils.get<Session[]>('api/sessions', { resource: props.resource, tag: props.tag })
+  if (id !== requestId) return
   sessions.value = msg.success ? (msg.obj ?? []) : []
   loading.value = false
 }
 
 const closeSessions = async () => {
+  const id = ++requestId
+  loading.value = false
   closing.value = true
   const msg = await HttpUtils.post('api/closeSessions', { u: props.tag })
+  if (id !== requestId) return
   // Empty the list now rather than waiting for the next poll, so it matches
   // what the operator just did even with auto refresh off.
   if (msg.success) sessions.value = []
@@ -293,16 +300,18 @@ const stopAutoRefresh = () => {
   }
 }
 
-watch(() => props.visible, (v) => {
-  if (v) {
+watch([() => props.visible, () => props.resource, () => props.tag], ([visible]) => {
+  requestId++
+  sessions.value = []
+  loading.value = false
+  closing.value = false
+  closeOverlay.value = false
+  stopAutoRefresh()
+  if (visible) {
     loadData()
     if (autoRefresh.value) startAutoRefresh()
-  } else {
-    sessions.value = []
-    closeOverlay.value = false
-    stopAutoRefresh()
   }
-})
+}, { immediate: true })
 
 watch(autoRefresh, (v) => {
   localStorage.setItem('sessionsAutoRefresh', v ? 'true' : 'false')

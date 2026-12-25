@@ -110,7 +110,7 @@ const servers = computed({
       const servers: Record<string, string | string[]> = {}
       v.forEach(h => {
         const existing = servers[h.name]
-        if (existing) {
+        if (Object.hasOwn(servers, h.name)) {
           if (Array.isArray(existing)) {
             existing.push(h.value)
           } else {

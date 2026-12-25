@@ -67,7 +67,7 @@ export default {
     settings: "Cài đặt",
   },
   main: {
-    tiles: "OHB",
+    tiles: "Tùy chỉnh hiển thị",
     gauges: "Đồng hồ đo",
     charts: "Biểu đồ",
     infos: "Thông tin",
@@ -105,7 +105,7 @@ export default {
       sbConfig: "Tải xuống cấu hình Sing-Box",
     },
     stats: {
-      title: "Sử dụng và số lượng",
+      title: "Thống kê sử dụng",
       totalUsage: "Tổng sử dụng",
     },
   },
@@ -784,8 +784,8 @@ export default {
     enable: "Kích hoạt TLS",
     usePath: "Sử dụng đường dẫn",
     useText: "Sử dụng văn bản",
-    certPath: "Đường dẫn tệp chứng chỉ",
-    keyPath: "Đường dẫn tệp khóa",
+    certPath: "Đường dẫn chứng chỉ",
+    keyPath: "Đường dẫn khóa",
     cert: "Chứng chỉ",
     key: "Khóa",
     options: "Tùy chọn TLS",
@@ -814,7 +814,7 @@ export default {
     spoof: "Giả mạo SNI",
     spoofMethod: "Phương thức giả mạo",
     provider: {
-      title: "Nhà cung cấp chứng chỉ",
+      title: "Nguồn chứng chỉ",
       none: "Chưa có nhà cung cấp chứng chỉ nào",
       endpoint: "Điểm điều khiển",
       endpointHint: "Để trống để dùng điểm Tailscale của máy này",

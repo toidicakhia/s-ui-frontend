@@ -141,7 +141,7 @@ const torrc_options = computed({
       const torrc: Record<string, string | string[]> = {}
       v.forEach((h:torrc_option) => {
         const current = torrc[h.name]
-        if (current) {
+        if (Object.hasOwn(torrc, h.name)) {
           if (Array.isArray(current)) {
             current.push(h.value)
           } else {

@@ -162,7 +162,6 @@
                   </v-btn>
                 </v-btn-toggle>
               </v-col>
-              <v-spacer />
               <v-col cols="auto">
                 <v-btn
                   :aria-label="$t('actions.generate')"

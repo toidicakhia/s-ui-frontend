@@ -125,8 +125,8 @@
                 <v-text-field
                   v-model="pd.name"
                   :label="$t('setting.domain')"
-                  hide-details
-                  @input="update_pds_key(pdIndex,$event.target.value)"
+                  hide-details="auto"
+                  :error-messages="duplicateHosts.has(pd.name.trim()) ? $t('error.dplData') : ''"
                 />
               </v-col>
               <v-col
@@ -137,14 +137,13 @@
                   v-model="pd.value"
                   :label="$t('types.tun.addr') + $t('commaSeparated')"
                   hide-details
-                  @input="update_pds_value(pdIndex,$event.target.value)"
                 >
                   <template #append>
                     <v-icon
                       :aria-label="$t('actions.del')"
                       color="error"
                       icon="mdi-delete"
-                      @click="delHostsPredefined(pdIndex)"
+                      @click="hostsPredefined.splice(pdIndex, 1)"
                     />
                   </template>
                 </v-text-field>
@@ -277,9 +276,6 @@ import { push } from 'notivue'
 import { PropType } from 'vue'
 import { DnsTypes, createDnsServer } from '@/types/dns'
 
-// One row of the predefined-hosts editor: a hostname and its comma-joined
-// answers, which the getter flattens from the stored record and the setter
-// splits back out.
 interface PredefinedHost {
   name: string
   value: string
@@ -298,6 +294,7 @@ export default {
   data() {
     return {
       title: "add",
+      hostsPredefined: [] as PredefinedHost[],
       dnsServer: createDnsServer("local",{tag: "dns-" + RandomUtil.randomSeq(3)}),
       dnsTypes: Object.keys(DnsTypes).map((key,index) => ({title: key, value: Object.values(DnsTypes)[index]})),
       HasServer: [DnsTypes.TCP, DnsTypes.UDP, DnsTypes.TLS, DnsTypes.QUIC, DnsTypes.HTTPS, DnsTypes.HTTP3],
@@ -316,6 +313,7 @@ export default {
     validate(): boolean {
       const tag = this.dnsServer.tag ?? ''
       if (tag.trim().length == 0) return false
+      if (this.duplicateHosts.size || this.hostsPredefined.some(pd => !pd.name.trim())) return false
       return !this.takenTags.includes(tag)
     },
     hostsPath: {
@@ -324,32 +322,15 @@ export default {
         this.dnsServer.path = v.length > 0 ? v.split(',').map((item: string) => item.trim()) : undefined
       }
     },
-    hostsPredefined: {
-      get(): PredefinedHost[] {
-        const pds: PredefinedHost[] = []
-        const h = this.dnsServer.predefined
-        if (h) {
-          Object.keys(h).forEach(key => {
-            if (Array.isArray(h[key])){
-              pds.push({ name: key, value: h[key].join(',') })
-            } else {
-              pds.push({ name: key, value: h[key] })
-            }
-          })
-        }
-        return pds
-       },
-      set(v: PredefinedHost[]) {
-        if (v.length>0) {
-          const pds: Record<string, string[]> = {}
-          v.forEach(pd => {
-            pds[pd.name] = pd.value.split(',').map((item: string) => item.trim())
-          })
-          this.dnsServer.predefined = pds
-        } else {
-          this.dnsServer.predefined = undefined
-        }
+    duplicateHosts(): Set<string> {
+      const seen = new Set<string>()
+      const duplicates = new Set<string>()
+      for (const host of this.hostsPredefined) {
+        const name = host.name.trim()
+        if (seen.has(name)) duplicates.add(name)
+        seen.add(name)
       }
+      return duplicates
     },
   },
   watch: {
@@ -369,8 +350,12 @@ export default {
         this.dnsServer = createDnsServer("local",{tag: "dns-" + RandomUtil.randomSeq(3)})
         this.title = 'add'
       }
+      // Keep rows independent while a name is blank or matches another row.
+      this.hostsPredefined = Object.entries<string | string[]>(this.dnsServer.predefined ?? {})
+        .map(([name, answers]) => ({ name, value: Array.isArray(answers) ? answers.join(',') : answers }))
     },
     changeType(dnsType: string) {
+      this.hostsPredefined = []
       this.dnsServer = createDnsServer(dnsType,{tag: this.dnsServer.tag})
     },
     close() {
@@ -382,26 +367,18 @@ export default {
         push.error({ message: i18n.global.t('error.dplData') + ': ' + i18n.global.t('objects.tag') })
         return
       }
+      if (!this.validate) return
+      if (this.dnsServer.type === DnsTypes.Hosts) {
+        this.dnsServer.predefined = this.hostsPredefined.length
+          ? Object.fromEntries(this.hostsPredefined.map(({ name, value }) =>
+            [name.trim(), value.split(',').map(answer => answer.trim())]))
+          : undefined
+      }
       this.$emit('save', this.dnsServer)
     },
     addHostsPredefined() {
-      const newPredefined = { name:'localhost', value: '127.0.0.1,::1' }
-      this.hostsPredefined = [...this.hostsPredefined, newPredefined]
-    },
-    delHostsPredefined(i:number) {
-      let pds = this.hostsPredefined
-      pds.splice(i,1)
-      this.hostsPredefined = pds
-    },
-    update_pds_key(i:number,k:string) {
-      let pds = this.hostsPredefined
-      pds[i].name = k
-      this.hostsPredefined = pds
-    },
-    update_pds_value(i:number,v:string) {
-      let pds = this.hostsPredefined
-      pds[i].value = v
-      this.hostsPredefined = pds
+      const name = this.hostsPredefined.some(pd => pd.name === 'localhost') ? '' : 'localhost'
+      this.hostsPredefined.push({ name, value: '127.0.0.1,::1' })
     },
   }
 }
